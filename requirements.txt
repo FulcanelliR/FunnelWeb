@@ -1,0 +1,16 @@
+# FunnelWeb (standalone) — Python dependencies
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#   patchright install chromium   (NOT playwright)
+#
+# REQUIRED for the crawl + JS/PHP download + analysis phases:
+patchright>=1.0    # PATCHRIGHT — undetected Playwright fork; the stealth browser backend (NOT vanilla playwright)
+pyvirtualdisplay>=3.0  # --stealth: run the headed browser in an INVISIBLE Xvfb display (needs system `xvfb`)
+aiohttp>=3.9        # JS/PHP download phase — without it, downloads silently no-op
+aiofiles>=23.2
+python-magic>=0.4.27   # content-type sniffing (also needs system libmagic; see README)
+openpyxl>=3.1      # the <domain>_report.xlsx workbook (At a Glance / Findings by Tool / Raw Data)
+semgrep>=1.60      # PHP static analysis (pip-installable — the ONE external analyzer that is)
+
+# OPTIONAL:
+jsbeautifier>=1.14 # secret_scan pretty-prints minified JS before regex (degrades gracefully if absent)

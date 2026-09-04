@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+# crawl output (per-domain trees + workbooks)
+*/report.csv
+*_report.xlsx
+frontier.json
+documents/
+js/
+php/
+errors.log
