@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/FunnelWeb.jpg" alt="FunnelWeb Tool Cover Art" width="100%" />
+</p>
+
 <h1 align="center">FunnelWeb</h1>
 
 <p align="center">
