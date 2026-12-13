@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-jsluice_scan.py — jsluice integration for harvested JavaScript (Phase B, Wave 1).
+jsluice_scan.py, jsluice integration for harvested JavaScript (Phase B, Wave 1).
 
 Shells out to jsluice (BishopFox's AST-based JS analyzer, a Go binary) against
 the .js files saved by js_harvest.py. Two modes:
@@ -9,7 +9,7 @@ the .js files saved by js_harvest.py. Two modes:
              source snippet and relative paths resolved to absolute. Output is
              NDJSON, one object per line:
                {url, queryParams[], bodyParams[], method, type, source, filename}
-             `type` tells us HOW it was found — real requests (e.get,
+             `type` tells us HOW it was found, real requests (e.get,
              locationAssignment, fetch/xhr) rank above bare stringLiteral.
 
   secrets -- `jsluice secrets` : AST-based secret detection. We do NOT parse its
@@ -29,21 +29,16 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# request-ish types are real endpoints; stringLiteral is just a found string
 _REQUEST_TYPES = {
     "locationAssignment", "e.get", "e.post", "e.ajax", "fetch", "xhr",
     "XMLHttpRequest.open", "$.get", "$.post", "$.ajax", "axios.get",
     "axios.post", "navigator.sendBeacon",
 }
 
-
 def jsluice_available() -> bool:
     return shutil.which("jsluice") is not None
 
-
-# ---- markdown-corruption cleanup (terminal/markdown can mangle URLs) ----
 _MD_LINK = re.compile(r"\[([^\]]+)\]\((?:[^)]+)\)")
-
 
 def _unwrap_md(s: str) -> str:
     """Turn a markdown-linkified '[text](url)' back into plain 'text'.
@@ -51,7 +46,6 @@ def _unwrap_md(s: str) -> str:
     if not s:
         return s
     return _MD_LINK.sub(r"\1", s).replace("\\(", "(").replace("\\)", ")").replace("\\", "")
-
 
 @dataclass
 class JSUrl:
@@ -67,7 +61,6 @@ class JSUrl:
         return self.type in _REQUEST_TYPES
 
     def rank(self) -> int:
-        # lower sorts first: real requests, then things with a method, then strings
         if self.is_request:
             return 0
         if self.method:
@@ -80,7 +73,6 @@ class JSUrl:
         q = f" ?{','.join(self.query_params)}" if self.query_params else ""
         note = f"[{kind}] via {self.type}{q} | src: {self.source[:120]}"
         return ["JS Endpoint", self.url, self.filename, "", note]
-
 
 def run_urls(js_paths: list[str], resolve_base: str = "") -> list[JSUrl]:
     """Run `jsluice urls -S [-R base]` across the given js files. Returns a
@@ -116,18 +108,16 @@ def run_urls(js_paths: list[str], resolve_base: str = "") -> list[JSUrl]:
             source=_unwrap_md(obj.get("source", "")),
             filename=obj.get("filename", ""),
         )
-        # dedupe by url, keep the highest-interest (lowest rank) occurrence
         prev = best.get(url)
         if prev is None or ju.rank() < prev.rank():
             best[url] = ju
     return sorted(best.values(), key=lambda u: (u.rank(), u.url))
 
-
 def run_secrets_raw(js_paths: list[str], out_file: Path) -> bool:
     """Run `jsluice secrets` and save the RAW output. Returns True if jsluice
     reported anything (non-empty output = potential secrets to read), else False.
 
-    We intentionally don't parse the secrets schema yet — save raw, flag Y/N."""
+    We intentionally don't parse the secrets schema yet, save raw, flag Y/N."""
     if not jsluice_available() or not js_paths:
         out_file.write_text("")
         return False
@@ -139,8 +129,7 @@ def run_secrets_raw(js_paths: list[str], out_file: Path) -> bool:
         return False
     output = proc.stdout.strip()
     out_file.write_text(proc.stdout)
-    return bool(output)      # non-empty = jsluice found something
-
+    return bool(output)
 
 def summary_url_rows(urls: list[JSUrl]) -> list[list]:
     return [u.as_row() for u in urls]

@@ -14,7 +14,7 @@
 
 ---
 
-> ### ⚠️ Authorized use only
+> ### Authorized use only
 > FunnelWeb is an **active** offensive tool. It crawls, downloads, and actively probes hosts for
 > source-disclosure files and public cloud buckets. Run it **only** against systems you own or have
 > **explicit written authorization** to test. You are responsible for staying within the scope, rules
@@ -65,7 +65,7 @@ It's built to be run once and hand you a deliverable, not to babysit.
 
 ## Why it's different (the good stuff)
 
-**🕶️ Patchright, not vanilla Playwright.**
+**Patchright, not vanilla Playwright.**
 FunnelWeb's browser backend is [**Patchright**](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright),
 an *undetected* fork of Playwright. Ordinary headless automation leaks a pile of tells that modern
 anti-bot stacks (Cloudflare, DataDome, PerimeterX, Akamai, etc.) fingerprint on: the
@@ -75,7 +75,7 @@ more like a genuine browser than a scraper. For red-team recon against WAF-front
 targets, that's the difference between *"got a real page"* and *"got a 403 / JS challenge / block."*
 This is the **default and only** browser backend; there is no vanilla-Playwright mode.
 
-**🪣 Backend cloud-storage discovery.**
+**Backend cloud-storage discovery.**
 Modern apps lean on object storage (S3, Google Cloud Storage, Azure Blob, Cloudflare R2, DigitalOcean
 Spaces, Backblaze B2, Wasabi, Firebase Storage), and the bucket URLs leak into page HTML and front-end
 JavaScript. FunnelWeb extracts every cloud-storage reference it sees, tags the ones tied to the target
@@ -84,7 +84,7 @@ That turns "the app talks to some buckets" into "this bucket is world-readable, 
 it." Probing is limited to target-linked buckets so it never hammers third-party infrastructure, and
 `--no-cloud-probe` turns the active check off while still reporting what was found.
 
-**🔀 Proxy-aware end to end, for interception, routing, and obfuscation.**
+**Proxy-aware end to end, for interception, routing, and obfuscation.**
 A single `--proxy` routes **both** the browser *and* the file-download engine (aiohttp) through the
 same upstream. That means:
 - **Interception / logging:** point it at Burp or ZAP and every request (crawl + downloads) lands in
@@ -96,7 +96,7 @@ same upstream. That means:
 - **Redteam pivoting:** chain it through your team's egress proxy so the crawl blends into
   sanctioned infrastructure.
 
-**⚙️ An adaptive rate limiter that protects you from yourself.**
+**An adaptive rate limiter that protects you from yourself.**
 FunnelWeb doesn't just fire a fixed delay. It watches HTTP **429**s over a sliding window and, when
 the target starts throttling (8 of the last 20 requests, i.e. 40%), it *escalates* a per-worker delay
 up an internal ladder to a **2.0s ceiling**, holds there while emitting periodic "still hitting 429s"
@@ -104,19 +104,19 @@ warnings, and *recovers* the delay back down on a clean streak. Individual worke
 their own cooldown. It **never hard-stops**; it backs off, keeps going, and finishes the run instead
 of nuking your session into a hard ban mid-engagement.
 
-**💾 A real resumable frontier.**
+**A real resumable frontier.**
 Long crawls (schools, big SaaS, sprawling CMS installs) routinely hit **10,000+ pages**. If a run
 dies (crash, Ctrl-C, dropped VPN), FunnelWeb reloads its **frontier** (`visited` set + pending
 queue) from `frontier.json` on restart and continues from where it stopped, instead of re-crawling
 from the seed. Checkpoints snapshot every 250 pages.
 
-**🧰 One tool, a whole analyzer battery.**
+**One tool, a whole analyzer battery.**
 Instead of running the crawler, then retire.js, then jsluice, then a secret scanner, then something
 for PHP, by hand, FunnelWeb wires them into a single pass and folds every result into one workbook.
 Each analyzer **degrades gracefully**: if its external tool isn't installed, it logs
 `not installed, skipping` and moves on. No analyzer failure kills the run.
 
-**🔎 PHP source-disclosure hunting.**
+**PHP source-disclosure hunting.**
 For every referenced PHP URL, FunnelWeb probes a set of source-disclosure variants
 (`.bak  ~  .phps  .txt  .old  .save  .swp  .orig  .copy  .php.bak  .inc`), the classic backup/editor
 artifacts that leak raw server-side source. Anything it recovers becomes semgrep's input for static
@@ -124,12 +124,12 @@ analysis. A `.php` page that just renders to HTML has no source to analyze, so F
 (to catch a misconfigured server leaking source) but only saves responses that actually contain PHP
 source. (Toggle the variant hunt with `--php-no-hunt`.)
 
-**🧷 Crash-safe by design.**
+**Crash-safe by design.**
 Findings stream to `report.csv` *during* the crawl (not just at the end), workers write to isolated
 shards to avoid lock contention, and the final report is assembled from those shards even if a
 post-crawl enrichment step throws. A dead run still leaves you a usable partial.
 
-**🛑 Graceful shutdown.**
+**Graceful shutdown.**
 First `Ctrl-C` stops **new** crawling but lets in-flight pages finish and then runs the final stages
 (harvest, analysis, report) to completion. A second `Ctrl-C` hard-aborts. You don't lose the run by
 tapping the brakes.
@@ -236,7 +236,7 @@ patchright install chromium          # NOT "playwright install"; FunnelWeb uses 
 | `retire` | retire.js scan | `sudo npm install -g retire` | npm package (Node) |
 | `jsluice` | JS endpoint/secret scan | `go install github.com/BishopFox/jsluice/cmd/jsluice@latest` | Go binary |
 | `exiftool` | document metadata | `apt install libimage-exiftool-perl` / `brew install exiftool` | Perl program |
-| `semgrep` | PHP static analysis | *already in requirements.txt* | ✅ pip-installable |
+| `semgrep` | PHP static analysis | *already in requirements.txt* | pip-installable |
 </details>
 
 ---

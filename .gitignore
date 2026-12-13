@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtualenv (setup.sh creates .venv)
+.venv/
+venv/
+
+# Per-target run output (FunnelWeb writes a <domain>/ dir in the working dir)
+# and the stealth browser profile it keeps there.
+*/.chrome-profile/
